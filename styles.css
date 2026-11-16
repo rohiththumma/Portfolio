@@ -1674,6 +1674,7 @@
   .work-list{ border-top: 1px solid #d6d9de; }
   .work-item{ --a: var(--accent); border-bottom: 1px solid #d6d9de; position: relative; }
   .work-item.c-teal{ --a: var(--teal-2); } .work-item.c-green{ --a: #6fa82a; }
+  .work-item.c-rose{ --a: #e0527a; }
   .work-item.c-blue{ --a: var(--blue-2); } .work-item.c-purple{ --a: var(--purple-2); }
   .work-item::before{
     content: ""; position: absolute; left: 0; top: -1px; height: 2px; width: 100%;

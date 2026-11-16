@@ -7,6 +7,24 @@
    =================================================================== */
 window.PROJECTS = [
   {
+    "id": "subzero",
+    "k": "rose",
+    "group": "design",
+    "title": "SubZero",
+    "cat": "Mobile App · UI/UX Design",
+    "tags": ["Figma", "Mobile UI"],
+    "summary": "A mobile app concept that helps people track subscriptions, free trials and upcoming charges in one calm, clear place.",
+    "points": [
+      "A monthly payment timeline that shows upcoming charges at a glance.",
+      "Step-by-step cancellation guidance, so no renewal ever comes as a surprise."
+    ],
+    "stats": [],
+    "facts": [["Role", "UI/UX Designer"], ["Focus", "Payment timeline, cancellation guidance"], ["Tools", "Figma"]],
+    "img": "subzero",
+    "btn": "View case study",
+    "link": "https://www.behance.net/gallery/258559591/SubZero-Subscription-Tracker-App"
+  },
+  {
     "id": "privacyos",
     "k": "orange",
     "group": "design",
