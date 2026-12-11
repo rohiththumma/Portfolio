@@ -39,10 +39,16 @@
   <a class="pp-back" href="Portfolio.html#projects"><span aria-hidden="true">&larr;</span> Back to portfolio</a>
   <div class="about-head"><span class="tag">Projects</span><span class="rule" style="transform:scaleX(1)"></span></div>
   <h1>All <em>projects</em></h1>
-  <p class="pp-lead">Everything I've designed and built: product design, full-stack development and applied AI. Select a project to see the details.</p>
+  <p class="pp-lead">Everything I've designed and built: product design, full-stack development and applied AI. Scroll to move through them.</p>
 
-  <div class="pp-filters" id="pp-filters" role="group" aria-label="Filter projects"></div>
-  <div class="work-list" id="work-list" data-projects></div>
+  <div class="pg-tabs" id="pg-tabs" role="group" aria-label="Filter projects"></div>
+  <div class="pg-layout">
+    <div class="pg-stage-col" id="pg-side">
+      <div class="pg-count"><b id="pg-cur">01</b><span>of <span id="pg-tot">07</span></span></div>
+      <div class="pv-stage" id="pg-stage"></div>
+    </div>
+    <div class="pg-list" id="work-list"></div>
+  </div>
 
   <div class="pp-cta">
     <h2>Have a project in mind? <em>Let's talk.</em></h2>
@@ -54,29 +60,52 @@
 
 <script src="projects-data.js"></script>
 <script>
-  // ---- filters ----
+  // ---- scroll-driven preview + filters ----
   (function(){
-    var box = document.getElementById('pp-filters');
-    var list = document.getElementById('work-list');
-    var groups = [['all', 'All', window.PROJECTS.length]];
+    var list = document.getElementById('work-list'), stage = document.getElementById('pg-stage');
+    var side = document.querySelector('.pg-count'), cur = document.getElementById('pg-cur'), tot = document.getElementById('pg-tot');
+    var tabs = document.getElementById('pg-tabs');
+    var io = null, entries = [], posters = [], current = -1;
+    function pad(n){ return (n < 10 ? '0' : '') + n; }
+
+    function show(i){
+      if (i === current || !entries[i]) return;
+      current = i;
+      entries.forEach(function(el, k){ el.classList.toggle('is-on', k === i); });
+      posters.forEach(function(el, k){ el.classList.toggle('is-on', k === i); });
+      cur.textContent = pad(i + 1);
+    }
+    function build(group){
+      if (io) io.disconnect();
+      var l = window.renderPage(list, stage, group ? { group: group } : {});
+      entries = Array.prototype.slice.call(list.querySelectorAll('.pg-entry'));
+      posters = Array.prototype.slice.call(stage.querySelectorAll('.pv-panel'));
+      tot.textContent = pad(l.length); current = -1;
+      if (!entries.length){ cur.textContent = '00'; return; }
+      show(0);
+      io = new IntersectionObserver(function(items){
+        items.forEach(function(it){ if (it.isIntersecting) show(entries.indexOf(it.target)); });
+      }, { rootMargin: '-42% 0px -48% 0px' });
+      entries.forEach(function(en){ io.observe(en); });
+    }
+
+    var groups = [['', 'All', window.PROJECTS.length]];
     Object.keys(window.PROJECT_GROUPS).forEach(function(g){
       var n = window.PROJECTS.filter(function(p){ return p.group === g; }).length;
       if (n) groups.push([g, window.PROJECT_GROUPS[g], n]);
     });
-    box.innerHTML = groups.map(function(g, i){
-      return '<button type="button" class="pp-chip" data-g="' + g[0] + '" aria-pressed="' + (i === 0) + '">' + g[1] + ' <span class="n">' + g[2] + '</span></button>';
+    tabs.innerHTML = groups.map(function(g, i){
+      return '<button type="button" class="pg-tab" data-g="' + g[0] + '" aria-pressed="' + (i === 0) + '">' + g[1] + '<sup>' + g[2] + '</sup></button>';
     }).join('');
-    function show(g){
-      window.renderProjects(list, g === 'all' ? {} : { group: g });
-      if (!list.children.length) list.innerHTML = '<p class="pp-empty">No projects in this category yet.</p>';
-    }
-    box.addEventListener('click', function(e){
-      var b = e.target.closest('.pp-chip'); if (!b) return;
-      box.querySelectorAll('.pp-chip').forEach(function(c){ c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
-      show(b.getAttribute('data-g'));
+    tabs.addEventListener('click', function(e){
+      var b = e.target.closest('.pg-tab'); if (!b) return;
+      tabs.querySelectorAll('.pg-tab').forEach(function(c){ c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
+      window.scrollTo({ top: Math.max(0, tabs.offsetTop - 100), behavior: 'smooth' });
+      build(b.getAttribute('data-g'));
     });
-    show('all');
+    build('');
   })();
+
 
   // ---- header shadow, progress bar ----
   (function(){

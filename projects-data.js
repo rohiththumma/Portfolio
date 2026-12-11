@@ -7,6 +7,24 @@
    =================================================================== */
 window.PROJECTS = [
   {
+    "id": "civictrack",
+    "k": "orange",
+    "group": "design",
+    "title": "CivicTrack",
+    "cat": "Mobile App · UI/UX Design",
+    "tags": ["Figma", "Mobile UI"],
+    "summary": "A citizen-focused mobile app that simplifies public issue reporting and complaint tracking — your city, your voice, your impact.",
+    "points": [
+      "Connects citizens with civic authorities, so infrastructure problems can be reported and nearby issues discovered.",
+      "Complaint progress can be monitored and resolutions verified, through a simple, transparent and accessible mobile experience."
+    ],
+    "stats": [],
+    "facts": [["Role", "UI/UX Designer"], ["Focus", "Issue reporting, complaint tracking"], ["Tools", "Figma"]],
+    "img": "civictrack",
+    "btn": "View case study",
+    "link": "https://www.behance.net/gallery/259791839/CivicTrack-Your-City-Your-Voice-Your-Impact"
+  },
+  {
     "id": "subzero",
     "k": "rose",
     "group": "design",
@@ -207,54 +225,76 @@ window.PROJECTS = [
 window.PROJECT_GROUPS = { design: 'UI/UX Design', dev: 'Development', ai: 'AI & NLP' };
 
 (function(){
-  var ARROW = "<svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4.5 11.5l7-7M5.5 4.5h6v6\"/></svg>";
+  var ARROW = "<svg viewBox=\"0 0 16 16\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4.5 11.5l7-7M5.5 4.5h6v6\"/></svg>";
 
-  function itemHTML(p, i){
-    var open = i === 0;
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function plain(s){ return s.replace(/&amp;/g, '&'); }
+  function list(opts){
+    opts = opts || {};
+    var l = window.PROJECTS.filter(function(p){ return !opts.group || p.group === opts.group; });
+    return opts.limit ? l.slice(0, opts.limit) : l;
+  }
+
+  /* Right-hand "project brief" panel: real screenshot (if images/<img>.png exists),
+     highlights, results, role / focus / tools. One neutral style for every project. */
+  function panel(p, i, n, withLink){
     var pts = p.points.map(function(t){ return '<li>' + t + '</li>'; }).join('');
     var stats = (p.stats && p.stats.length)
-      ? '<div class="w-stats">' + p.stats.map(function(s){ return '<div><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div>' : '';
+      ? '<div class="pv-p-stats">' + p.stats.map(function(s){ return '<div><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div>' : '';
     var facts = p.facts.map(function(f){ return '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>'; }).join('');
-    var tags = p.tags.map(function(t){ return '<span>' + t + '</span>'; }).join('');
-    var num = (i + 1 < 10 ? '0' : '') + (i + 1);
-    return '<article class="work-item c-' + p.k + (open ? ' is-open' : '') + '">' +
-      '<button type="button" class="work-head" aria-expanded="' + open + '" aria-controls="work-' + p.id + '">' +
-        '<span class="w-num">' + num + '</span>' +
-        '<span class="w-main"><span class="w-title">' + p.title + '</span><span class="w-cat">' + p.cat + '</span></span>' +
-        '<span class="w-tags">' + tags + '</span><span class="w-icon" aria-hidden="true"></span>' +
-      '</button>' +
-      '<div class="work-body" id="work-' + p.id + '" role="region"><div class="work-inner"><div class="work-grid">' +
-        '<div class="w-text"><p class="w-summary">' + p.summary + '</p><ul class="w-points">' + pts + '</ul>' + stats +
-          '<div class="w-actions"><a class="w-btn primary" href="' + p.link + '" target="_blank" rel="noopener">' + p.btn + ' ' + ARROW + '</a></div></div>' +
-        '<aside class="w-side"><figure class="w-shot"><img src="images/' + p.img + '.png" alt="' + p.title.replace(/&amp;/g,'&') + ' screens" loading="lazy" onerror="this.closest(\'figure\').remove()"></figure>' +
-          '<dl class="w-facts">' + facts + '</dl></aside>' +
-      '</div></div></div></article>';
+    var link = withLink ? '<a class="pv-p-link" href="' + p.link + '" target="_blank" rel="noopener">' + p.btn + ' ' + ARROW + '</a>' : '';
+    return '<div class="pv-panel" data-i="' + i + '">' +
+      '<div class="pv-p-head"><span class="pv-p-count">' + pad(i + 1) + ' / ' + pad(n) + '</span><span class="pv-p-cat">' + p.cat + '</span></div>' +
+      '<figure class="pv-p-shot"><img src="images/' + p.img + '.png" alt="' + plain(p.title) + ' screens" loading="lazy" onerror="this.closest(\'figure\').remove()"></figure>' +
+      '<div class="pv-p-label">Highlights</div><ul class="pv-p-points">' + pts + '</ul>' + stats +
+      '<dl class="pv-p-facts">' + facts + '</dl>' + link +
+    '</div>';
   }
+  function panels(l, withLink){ return l.map(function(p, i){ return panel(p, i, l.length, withLink); }).join(''); }
 
-  window.renderProjects = function(container, opts){
-    opts = opts || {};
-    var list = window.PROJECTS.filter(function(p){ return !opts.group || p.group === opts.group; });
-    if (opts.limit) list = list.slice(0, opts.limit);
-    container.innerHTML = list.map(itemHTML).join('');
+  /* ---------- HOME: list + live brief ---------- */
+  window.renderShowcase = function(layout, opts){
+    var l = list(opts), listEl = layout.querySelector('.pv-list'), stage = layout.querySelector('.pv-stage');
+    listEl.innerHTML = l.map(function(p, i){
+      return '<li class="pv-item"><a class="pv-row" href="' + p.link + '" target="_blank" rel="noopener">' +
+        '<span class="pv-num">' + pad(i + 1) + '</span>' +
+        '<span class="pv-main"><span class="pv-title">' + p.title + '</span><span class="pv-cat">' + p.cat + '</span>' +
+          '<span class="pv-more"><span class="pv-more-in"><span class="pv-sum">' + p.summary + '</span></span></span></span>' +
+        '<span class="pv-arrow">' + ARROW + '</span></a></li>';
+    }).join('');
+    stage.innerHTML = panels(l, true);
+    var items = listEl.querySelectorAll('.pv-item'), ps = stage.querySelectorAll('.pv-panel');
+    function on(i){
+      items.forEach(function(el, k){ el.classList.toggle('is-on', k === i); });
+      ps.forEach(function(el, k){ el.classList.toggle('is-on', k === i); });
+    }
+    items.forEach(function(el, i){
+      el.addEventListener('mouseenter', function(){ on(i); });
+      el.addEventListener('focusin', function(){ on(i); });
+    });
+    on(0);
   };
 
-  // one-open-at-a-time accordion (event delegation, survives re-render)
-  function bindAccordion(container){
-    container.addEventListener('click', function(e){
-      var head = e.target.closest('.work-head');
-      if (!head || !container.contains(head)) return;
-      var item = head.parentNode, willOpen = !item.classList.contains('is-open');
-      container.querySelectorAll('.work-item').forEach(function(o){
-        o.classList.remove('is-open');
-        o.querySelector('.work-head').setAttribute('aria-expanded', 'false');
-      });
-      if (willOpen){ item.classList.add('is-open'); head.setAttribute('aria-expanded', 'true'); }
-    });
+  /* ---------- PROJECTS PAGE: scroll-driven ---------- */
+  function entry(p, i){
+    var tags = p.tags.map(function(t){ return '<span>' + t + '</span>'; }).join('');
+    return '<section class="pg-entry" data-i="' + i + '">' +
+      '<div class="pg-top"><span class="pg-idx">' + pad(i + 1) + '</span><span class="pg-cat">' + p.cat + '</span></div>' +
+      '<h2 class="pg-title">' + p.title + '</h2>' +
+      '<p class="pg-sum">' + p.summary + '</p>' +
+      '<div class="pg-tags">' + tags + '</div>' +
+      '<a class="pg-link" href="' + p.link + '" target="_blank" rel="noopener">' + p.btn + ' ' + ARROW + '</a>' +
+    '</section>';
   }
+  window.renderPage = function(listEl, stage, opts){
+    var l = list(opts);
+    listEl.innerHTML = l.length ? l.map(entry).join('') : '<p class="pp-empty">No projects in this category yet.</p>';
+    stage.innerHTML = panels(l, false);
+    return l;
+  };
 
-  document.querySelectorAll('[data-projects]').forEach(function(c){
-    bindAccordion(c);
-    if (c.hasAttribute('data-limit')) window.renderProjects(c, { limit: parseInt(c.getAttribute('data-limit'), 10) });
+  document.querySelectorAll('[data-projects-showcase]').forEach(function(c){
+    window.renderShowcase(c, { limit: parseInt(c.getAttribute('data-limit') || '0', 10) || 0 });
   });
   document.querySelectorAll('[data-projects-count]').forEach(function(el){ el.textContent = window.PROJECTS.length; });
 })();
